@@ -1,6 +1,6 @@
 /* Residency Tracker — core: state, helpers, router, modals */
 'use strict';
-const APP_VERSION = 'v10';
+const APP_VERSION = 'v11';
 const REAL_KEY = 'residencyTracker.v1', SAMPLE_KEY = 'residencyTracker.sample';
 let KEY = localStorage.getItem('residencyTracker.mode') === 'sample' ? SAMPLE_KEY : REAL_KEY;
 

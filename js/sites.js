@@ -6,15 +6,17 @@ const PLA_CLS = { none: 'st-todo', draft: 'st-doing', review: 'st-doing', signed
 function newSite(o = {}) { return { id: uid(), name: '', type: 'Outpatient clinic', address: '', phone: '', lat: '', lng: '', photoBuilding: '', photoEntrance: '', photoParking: '', director: '', visitLead: '', facultyIds: [], contacts: '', plaStatus: 'none', plaSigned: '', plaExpires: '', plaUrl: '', parking: '', badge: '', ehr: '', firstDay: '', notes: '', ...o }; }
 const REAL_SITES = [
   { key: 'wbh', name: 'Wasatch Behavioral Health – Westpark Family Clinic', type: 'Community mental health (CMHC)', address: '750 N Freedom Blvd, Provo, UT 84601', phone: '(801) 373-9656', lat: 40.24466, lng: -111.66336, rot: ['CMHC', 'Community psychiatry (CMHC)', 'Outpatient psychiatry', 's6'] },
+  { key: 'wbh-aspire', name: 'Wasatch Behavioral Health – Aspire Academy', type: 'Child & adolescent', address: '371 S Vineyard Rd, Orem, UT 84058', phone: '(801) 960-1680', lat: 40.2921, lng: -111.7337, notes: 'Residential “high needs” mental health program for adolescent girls (12–17).' },
+  { key: 'wbh-af', name: 'Wasatch Behavioral Health – American Fork Family Clinic', type: 'Community mental health (CMHC)', address: '578 E 300 S, American Fork, UT 84003', phone: '(801) 763-5010', lat: 40.3729, lng: -111.7849, notes: 'Outpatient family clinic (adults, children, families). Hours: Mon–Thu 8 am–7 pm, Fri 8 am–5 pm.' },
   { key: 'ush', name: 'Utah State Hospital', type: 'State hospital / forensic', address: '1300 E Center St, Provo, UT 84606', phone: '(801) 344-4400', lat: 40.23377, lng: -111.63556, rot: ['USH', 'State hospital (long-term inpatient)', 'Inpatient psychiatry', 's8'] },
 ];
 function ensureRealSites() {
   ensureBlocks();
   REAL_SITES.forEach(x => {
     let s = S.sites.find(y => y.realKey === x.key || y.name === x.name);
-    if (!s && !(S.meta.sitesAdded || []).includes(x.key)) { s = newSite({ realKey: x.key, name: x.name, type: x.type, address: x.address, phone: x.phone, lat: x.lat, lng: x.lng, plaStatus: 'draft' }); S.sites.push(s); }
+    if (!s && !(S.meta.sitesAdded || []).includes(x.key)) { s = newSite({ realKey: x.key, name: x.name, type: x.type, address: x.address, phone: x.phone, lat: x.lat, lng: x.lng, plaStatus: 'draft', notes: x.notes || '' }); S.sites.push(s); }
     if (s && !(S.meta.sitesAdded || []).includes(x.key)) {
-      if (!S.blocks.rotations.some(r => r.abbr === x.rot[0])) S.blocks.rotations.push({ id: uid(), abbr: x.rot[0], name: x.rot[1], cat: x.rot[2], c: x.rot[3], site: x.name, siteId: s.id, min: '', max: '', notes: '' });
+      if (x.rot && !S.blocks.rotations.some(r => r.abbr === x.rot[0])) S.blocks.rotations.push({ id: uid(), abbr: x.rot[0], name: x.rot[1], cat: x.rot[2], c: x.rot[3], site: x.name, siteId: s.id, min: '', max: '', notes: '' });
       (S.meta.sitesAdded ||= []).push(x.key);
     }
   });
@@ -55,7 +57,7 @@ VIEWS.sites = {
 };
 ACT.sitetab = el => { S.ui.siteTab = el.dataset.t; save(); render(); };
 function siteListHTML() {
-  return `<div class="sites">${S.sites.map(s => { const ph = photoSrc(s.photoBuilding), rs = rotationsAt(s); return `<div class="site" data-act="siteOpen" data-id="${s.id}">
+  return `<div class="sites">${S.sites.slice().sort((a, b) => (a.realKey ? 1 : 0) - (b.realKey ? 1 : 0) || a.name.localeCompare(b.name)).map(s => { const ph = photoSrc(s.photoBuilding), rs = rotationsAt(s); return `<div class="site" data-act="siteOpen" data-id="${s.id}">
     <div class="site-img">${ph ? `<img src="${ph}" alt="">` : '<span>🏥<br><small>Add a building photo</small></span>'}</div>
     <div class="site-body"><b class="site-name">${esc(s.name || '(unnamed site)')}</b><div class="small muted">${esc(s.type)}</div>
     <div class="small" style="margin:6px 0">${esc(s.address || 'No address yet')}</div>

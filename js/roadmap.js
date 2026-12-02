@@ -15,6 +15,7 @@ const ROADMAP = {
     ['v4', 'Gantt: caret for short/full names; press-and-hold shows full name on iPhone'],
     ['v4', 'Anonymous Reports shell: QR code, resident form preview, flashing new-report alert'],
     ['v5', 'Roadmap & Checklists page'],
+    ['v11', 'Added Wasatch Behavioral Health – Aspire Academy and American Fork Family Clinic as sites'],
     ['v10', 'Tentative 2028–2032 didactic schedule built in (Word import); Wasatch Behavioral Health & Utah State Hospital sites; Sample data mode; interview-day profiles & CV; richer Where am I? card'],
     ['v9', 'Task quick-links; faculty & resident photos, face book, website export, class composite; Training Sites with maps, directions, PLAs and Where am I?; APE report builder; onboarding & credential expirations; call schedule; interview-day mode; documents; wellness'],
     ['v8', 'Stable resident IDs, backup reminders & sharing, Undo after deletes, iPhone menu & filters, first-run setup guide'],
