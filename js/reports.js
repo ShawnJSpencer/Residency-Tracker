@@ -15,7 +15,7 @@ function ensureReports() {
 }
 const reportsNew = () => { ensureReports(); return S.reports.items.filter(r => r.status === 'new').length; };
 const fmtDT = iso => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-const reportURL = () => new URL('report.html', location.href.split('#')[0]).href;
+function reportURL() { return location.protocol === 'file:' ? 'https://shawnjspencer.github.io/Residency-Tracker/report.html' : new URL('report.html', location.href.split('#')[0]).href; }
 function reportBanner() {
   const n = reportsNew(); if (!n) return '';
   const newest = S.reports.items.filter(r => r.status === 'new').sort((a, b) => b.received.localeCompare(a.received))[0];

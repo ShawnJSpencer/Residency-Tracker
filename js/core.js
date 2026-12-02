@@ -1,7 +1,8 @@
 /* Residency Tracker — core: state, helpers, router, modals */
 'use strict';
-const APP_VERSION = 'v9';
-const KEY = 'residencyTracker.v1';
+const APP_VERSION = 'v10';
+const REAL_KEY = 'residencyTracker.v1', SAMPLE_KEY = 'residencyTracker.sample';
+let KEY = localStorage.getItem('residencyTracker.mode') === 'sample' ? SAMPLE_KEY : REAL_KEY;
 
 const CATS = {
   acgme:   { label: 'ACGME & Accreditation',   c: 's1' },
@@ -23,7 +24,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 const pad = n => String(n).padStart(2, '0');
-const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const todayISO = () => { if (window.SIM_TODAY) return window.SIM_TODAY; const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const curYM = () => todayISO().slice(0, 7);
 const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d || 1); };
 const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -228,7 +229,7 @@ const NAV = [
 ];
 function renderNav() {
   const v = S.ui.view;
-  $('#nav').innerHTML = `<div class="brand"><b>Residency Tracker</b><small>${esc(S.settings.programName)}</small></div><button class="nav-all" data-act="navAll" aria-label="All sections"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>All</button>` +
+  $('#nav').innerHTML = `<div class="brand"><b>Residency Tracker</b><small>${esc(S.settings.programName)}</small></div><button class="sample-btn ${typeof isSample === 'function' && isSample() ? 'on' : ''}" data-act="sampleToggle" title="Fill the app with a fictional, fully running program"><span class="sb-ico">🧪</span><span class="sb-txt"><b>Sample data</b><small>${typeof isSample === 'function' && isSample() ? 'ON — tap to turn off' : 'OFF — tap to explore'}</small></span><span class="sb-sw"><i></i></span></button><button class="nav-all" data-act="navAll" aria-label="All sections"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>All</button>` +
     NAV.map(n => { if (n[0] === 'sep') return '<div class="sep"></div>'; const b = n[0] === 'reports' && typeof reportsNew === 'function' ? reportsNew() : 0; const rc = n[0] === 'roadmap' && typeof roadmapOpen === 'function' ? roadmapOpen() : 0; return `<a href="#/${n[0]}" class="${v === n[0] ? 'active' : ''} ${b ? 'has-alert' : ''}"><svg viewBox="0 0 24 24" fill="currentColor">${n[2]}</svg>${n[1]}${b ? `<span class="nav-badge">${b}</span>` : ''}${rc ? `<span class="nav-count">${rc}</span>` : ''}</a>`; }).join('') +
     `<div class="foot">${APP_VERSION} · data saved on this device</div>`;
   const nav = $('#nav'), a = nav.querySelector('a.active');
@@ -246,7 +247,7 @@ function render() {
   renderNav();
   const main = $('#main');
   const sx = main.querySelector('.gantt-wrap')?.scrollLeft, sy = main.querySelector('.gantt-wrap')?.scrollTop;
-  main.innerHTML = VIEWS[v].render();
+  main.innerHTML = (typeof sampleBanner === 'function' ? sampleBanner() : '') + VIEWS[v].render();
   if (typeof restoreToolbar === 'function') restoreToolbar();
   const nr = typeof reportsNew === 'function' ? reportsNew() : 0; document.title = `${nr ? `(${nr}) New report · ` : ''}${VIEWS[v].title} · Residency Tracker`;
   VIEWS[v].after && VIEWS[v].after({ sx, sy });

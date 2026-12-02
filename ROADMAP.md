@@ -34,6 +34,7 @@ This file and the in-app **Roadmap & Checklists** page (`js/roadmap.js`) list th
 - [ ] Run an end-to-end test before the first residents arrive
 
 ## Built
+- v10: tentative 2028–2032 didactic schedule built in (import the Word file to add presenter names); Wasatch Behavioral Health – Westpark and Utah State Hospital as real sites with rotations; Sample data mode (fictional program on Oct 17, 2031); interview-day profile + CV viewer; Where am I? with map, entrance/parking photos and faculty contacts
 - v9: task quick-links; faculty & resident photos, face book, website export (.zip), class composite; Training Sites (photos, map, directions, PLA, first-day info, rotation→site, Where am I?); APE report builder; onboarding checklist with credential expirations; call schedule; interview-day mode; document library; wellness events & check-ins
 - v8: stable resident IDs (schedules/evaluations stay with the person), backup reminders + share-to-device, Safari-tab warning, Undo after deletes, "Done" instead of fake "Save", iPhone "All" menu + collapsible filters + larger tap targets, first-run setup guide, iPhone home-screen spacing
 - v7: iPhone edit panels clear the status bar with a sticky close button; no zoom-in on text boxes; single press-and-hold bubble

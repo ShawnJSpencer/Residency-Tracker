@@ -138,16 +138,18 @@ function dayMode(dayId) {
     ${!apps.length ? '<div class="empty"><b>No applicants assigned</b>Assign applicants to this day from their applicant record.</div>' : apps.map(a => { const sc = myScore(a); return `<div class="dm-card">
       <div class="dm-top">${avatar(a.photoId, a.name, 64)}<div style="min-width:0"><b style="font-size:16px">${esc(a.name)}</b><div class="small muted">${esc(a.school || '')}${a.degree ? ' · ' + esc(a.degree) : ''}</div><div class="small">${[a.signal ? '📶 Signal' : '', a.ties ? '🏔 Utah ties' : '', a.rotated ? 'Rotated here' : ''].filter(Boolean).join(' · ')}</div>
       <div class="small muted" style="margin-top:2px">Interviewers: ${(a.ivBy || []).map(esc).join(', ') || '—'} <a href="#" data-dmiv="${a.id}">edit</a></div></div></div>
+      <div class="dm-actions"><button class="btn sm" data-dmcv="${a.id}">📄 CV</button><details class="dm-more"><summary class="btn sm">Profile ▾</summary><div class="dm-prof">${[['Medical school', a.school], ['Graduation', a.gradYear], ['Degree', a.degree], ['Exams', a.exams], ['AAMC ID', a.aamc], ['Email', a.email], ['Hometown / ties', a.hometown], ['Interests', a.interests], ['Program notes', a.notes]].filter(([, v]) => v).map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}${(a.scores || []).filter(s => s.by !== me && s.comment).map(s => `<div><span>${esc(s.by)}</span><b>“${esc(s.comment)}”</b></div>`).join('')}</div></details></div>
       ${me ? `<div class="dm-scores">${S.rubric.map(r => `<div class="dm-row"><span class="small" title="${esc(r.desc)}">${esc(r.name)}</span><div class="seg">${[1, 2, 3, 4, 5].map(v => `<button class="${+sc?.c?.[r.id] === v ? 'active' : ''}" data-dms="${a.id}|${r.id}|${v}">${v}</button>`).join('')}</div></div>`).join('')}
       <input type="text" placeholder="Quick note" value="${esc(sc?.comment || '')}" data-dmn="${a.id}" style="width:100%;margin-top:6px">${applicantScore(a) ? `<div class="small muted" style="margin-top:4px">Overall so far: <b>${round1(applicantScore(a))}</b> from ${a.scores.length} interviewer(s)</div>` : ''}</div>` : '<div class="small muted">Choose “I am” above to score.</div>'}</div>`; }).join('')}
     <div class="modal-foot"><button class="btn primary" data-act="close">Done</button></div>`;
-  const sc = openModal(html(), { wide: true, onClose: () => render() });
+  const sc = openModal(html(), { wide: true, onClose: () => render() }); sc.classList.add('fullphone');
   const refresh = () => { const st = sc.scrollTop; sc.querySelector('.modal').innerHTML = html(); sc.scrollTop = st; wire(); };
   const mine = a => { let s = (a.scores ||= []).find(x => x.by === S.ui.ivMe); if (!s) { s = { by: S.ui.ivMe, c: {}, comment: '' }; a.scores.push(s); } if (a.status === 'Scheduled' || a.status === 'Invited') a.status = 'Interviewed'; return s; };
   const wire = () => {
     $('#dmMe').onchange = e => { S.ui.ivMe = e.target.value; save(); dayMode(dayId); };
     $$('[data-dms]', sc).forEach(b => b.onclick = () => { const [aid, rid, v] = b.dataset.dms.split('|'), a = S.applicants.find(x => x.id === aid); mine(a).c[rid] = +v; save(); refresh(); });
     $$('[data-dmn]', sc).forEach(i => i.onchange = () => { mine(S.applicants.find(x => x.id === i.dataset.dmn)).comment = i.value; save(); });
+    $$('[data-dmcv]', sc).forEach(btn => btn.onclick = () => openCV(S.applicants.find(x => x.id === btn.dataset.dmcv), () => dayMode(dayId)));
     $$('[data-dmiv]', sc).forEach(l => l.onclick = ev => { ev.preventDefault(); const a = S.applicants.find(x => x.id === l.dataset.dmiv); const v = prompt('Interviewers for ' + a.name + ' (comma-separated):', (a.ivBy || []).join(', ')); if (v != null) { a.ivBy = v.split(',').map(x => x.trim()).filter(Boolean); save(); refresh(); } });
   };
   wire();
@@ -222,3 +224,19 @@ function openAPE(ay) {
   download(`APE-${ayLabel(ay)}.html`, html, 'text/html');
   toast(w ? 'APE draft opened and downloaded' : 'APE draft downloaded');
 }
+
+/* CV viewer: a link (ERAS PDF, SharePoint) opens in a new tab; a structured CV renders in-app */
+function openCV(a, back) {
+  if (a.cvUrl) { window.open(a.cvUrl, '_blank', 'noopener'); return; }
+  const cv = a.cv;
+  if (!cv) { toast('No CV attached — add a link in the applicant record'); return; }
+  const sec = (t, items) => items && items.length ? `<div class="cv-sec"><h3>${t}</h3>${items.map(i => `<div class="cv-item"><b>${esc(i[0])}</b>${i[1] ? `<span>${esc(i[1])}</span>` : ''}${i[2] ? `<div class="small muted">${esc(i[2])}</div>` : ''}</div>`).join('')}</div>` : '';
+  const sc = openModal(`<div class="modal-head"><h2>Curriculum vitae</h2><button class="iconbtn" data-act="close">✕</button></div>
+    <div class="cv"><div class="cv-top">${avatar(a.photoId, a.name, 72)}<div><div class="cv-name">${esc(a.name)}${a.degree && a.degree !== 'IMG' ? ', ' + esc(a.degree) + ' candidate' : ''}</div><div class="small muted">${esc(a.email || '')}${a.hometown ? ' · ' + esc(a.hometown) : ''}</div></div></div>
+    ${sec('Education', cv.education)}${sec('Clinical & work experience', cv.experience)}${sec('Research & scholarship', cv.research)}${sec('Leadership & service', cv.service)}${sec('Honors', cv.honors)}
+    ${cv.interests ? `<div class="cv-sec"><h3>Interests</h3><div>${esc(cv.interests)}</div></div>` : ''}</div>
+    <div class="modal-foot">${back ? '<button class="btn" id="cvBack">‹ Back to interview day</button>' : ''}<div class="spacer"></div><button class="btn primary" data-act="close">Close</button></div>`, { wide: true });
+  sc.classList.add('fullphone');
+  if (back) $('#cvBack').onclick = back;
+}
+ACT.appCV = el => openCV(S.applicants.find(x => x.id === el.dataset.id), () => editApp(el.dataset.id));

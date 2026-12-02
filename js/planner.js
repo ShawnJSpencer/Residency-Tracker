@@ -63,7 +63,7 @@ VIEWS.planner = {
 
 function ganttHTML() {
   const months = ymRange(S.settings.rangeStart, S.settings.rangeEnd);
-  const cym = curYM(), d = new Date(), tf = (d.getDate() - 0.5) / new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  const cym = curYM(), d = parseISO(todayISO()), tf = (d.getDate() - 0.5) / new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
   // year header
   const yrs = []; months.forEach(m => { const y = m.slice(0, 4); if (!yrs.length || yrs.at(-1).y !== y) yrs.push({ y, n: 1 }); else yrs.at(-1).n++; });
   const tasks = plannerTasks();

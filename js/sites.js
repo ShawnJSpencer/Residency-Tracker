@@ -4,11 +4,28 @@ const SITE_TYPES = ['Hospital – inpatient', 'Outpatient clinic', 'Emergency / 
 const PLA_ST = { none: 'Not started', draft: 'Drafting', review: 'In review / legal', signed: 'Signed', expired: 'Expired' };
 const PLA_CLS = { none: 'st-todo', draft: 'st-doing', review: 'st-doing', signed: 'st-done', expired: 'st-blocked' };
 function newSite(o = {}) { return { id: uid(), name: '', type: 'Outpatient clinic', address: '', phone: '', lat: '', lng: '', photoBuilding: '', photoEntrance: '', photoParking: '', director: '', visitLead: '', facultyIds: [], contacts: '', plaStatus: 'none', plaSigned: '', plaExpires: '', plaUrl: '', parking: '', badge: '', ehr: '', firstDay: '', notes: '', ...o }; }
+const REAL_SITES = [
+  { key: 'wbh', name: 'Wasatch Behavioral Health – Westpark Family Clinic', type: 'Community mental health (CMHC)', address: '750 N Freedom Blvd, Provo, UT 84601', phone: '(801) 373-9656', lat: 40.24466, lng: -111.66336, rot: ['CMHC', 'Community psychiatry (CMHC)', 'Outpatient psychiatry', 's6'] },
+  { key: 'ush', name: 'Utah State Hospital', type: 'State hospital / forensic', address: '1300 E Center St, Provo, UT 84606', phone: '(801) 344-4400', lat: 40.23377, lng: -111.63556, rot: ['USH', 'State hospital (long-term inpatient)', 'Inpatient psychiatry', 's8'] },
+];
+function ensureRealSites() {
+  ensureBlocks();
+  REAL_SITES.forEach(x => {
+    let s = S.sites.find(y => y.realKey === x.key || y.name === x.name);
+    if (!s && !(S.meta.sitesAdded || []).includes(x.key)) { s = newSite({ realKey: x.key, name: x.name, type: x.type, address: x.address, phone: x.phone, lat: x.lat, lng: x.lng, plaStatus: 'draft' }); S.sites.push(s); }
+    if (s && !(S.meta.sitesAdded || []).includes(x.key)) {
+      if (!S.blocks.rotations.some(r => r.abbr === x.rot[0])) S.blocks.rotations.push({ id: uid(), abbr: x.rot[0], name: x.rot[1], cat: x.rot[2], c: x.rot[3], site: x.name, siteId: s.id, min: '', max: '', notes: '' });
+      (S.meta.sitesAdded ||= []).push(x.key);
+    }
+  });
+}
 function ensureSites() {
-  if (!S.sites) {
+  if (S.sites) { ensureRealSites(); return; }
+  {
     const uvh = newSite({ name: 'Utah Valley Hospital', type: 'Hospital – inpatient', address: '1034 N 500 W, Provo, UT 84604', lat: 40.24722, lng: -111.66583, plaStatus: 'signed', notes: 'Sponsoring institution — no PLA needed.' });
     S.sites = [uvh];
     ensureBlocks(); S.blocks.rotations.forEach(r => { if (!r.siteId && (r.site || '').toLowerCase().includes('utah valley')) r.siteId = uvh.id; });
+    ensureRealSites();
   }
 }
 const siteById = id => S.sites.find(s => s.id === id);
@@ -130,9 +147,11 @@ function whereCard(label, w) {
       ${photoSrc(s.photoBuilding) ? `<img class="where-img" src="${photoSrc(s.photoBuilding)}" alt="">` : ''}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${s.address ? `<a class="btn primary" href="${dirURL(s)}" target="_blank" rel="noopener">📍 Directions</a>` : ''}${s.phone ? `<a class="btn" href="tel:${esc(s.phone)}">📞 Call site</a>` : ''}</div>
       ${s.firstDay ? `<div class="section-t">Day one</div><div style="white-space:pre-wrap">${esc(s.firstDay)}</div>` : ''}
-      ${photoSrc(s.photoEntrance) ? `<div class="section-t">Entrance</div><img class="where-img" src="${photoSrc(s.photoEntrance)}" alt="">` : ''}
-      ${s.parking ? `<div class="section-t">Parking</div><div style="white-space:pre-wrap">${esc(s.parking)}</div>` : ''}
-      ${w.R.supervisor || s.director ? `<div class="section-t">Who to ask for</div><div>${esc(w.R.supervisor || s.director)}</div>` : ''}`
+      ${s.address ? `<div class="sitemap where-map"><iframe src="${mapEmbed(s)}" loading="lazy" referrerpolicy="no-referrer" title="Map to ${esc(s.name)}"></iframe></div>` : ''}
+      ${photoSrc(s.photoEntrance) ? `<div class="section-t">Entrance to use</div><img class="where-img" src="${photoSrc(s.photoEntrance)}" alt="">` : ''}
+      ${s.parking || photoSrc(s.photoParking) ? `<div class="section-t">Parking</div>${s.parking ? `<div style="white-space:pre-wrap">${esc(s.parking)}</div>` : ''}${photoSrc(s.photoParking) ? `<img class="where-img" src="${photoSrc(s.photoParking)}" alt="">` : ''}` : ''}
+      ${(() => { const names = [w.R.supervisor, s.director].filter(Boolean); const fac = [...S.faculty.filter(f => names.includes(f.name)), ...S.faculty.filter(f => (s.facultyIds || []).includes(f.id) && !names.includes(f.name))]; return fac.length ? `<div class="section-t">Your faculty at this site</div>${fac.map(f => `<div class="wfac">${avatar(f.photoId, f.name, 52)}<div style="min-width:0;flex:1"><b>${esc(f.name)}${f.degree ? ', ' + esc(f.degree) : ''}</b><div class="small muted">${f.name === w.R.supervisor ? 'Rotation supervisor' : f.name === s.director ? 'Site director' : esc(f.title || 'Faculty')}</div><div class="wfac-btns">${f.phone ? `<a class="btn sm" href="tel:${esc(f.phone)}">📞 ${esc(f.phone)}</a>` : ''}${f.email ? `<a class="btn sm" href="mailto:${esc(f.email)}">✉️ Email</a>` : ''}</div></div></div>`).join('')}` : names.length ? `<div class="section-t">Who to ask for</div><div>${esc(names[0])}</div>` : ''; })()}
+      ${s.badge || s.ehr ? `<div class="section-t">Access</div><div class="small" style="white-space:pre-wrap">${esc([s.badge, s.ehr].filter(Boolean).join('\n'))}</div>` : ''}`
       : `<div class="small" style="margin-top:6px;color:var(--warn)">This rotation isn't linked to a site yet — set it on Block Schedule → Rotations.</div>`}</div>`;
 }
 /* dashboard card: where residents are this block */

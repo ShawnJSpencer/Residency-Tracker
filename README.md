@@ -19,5 +19,8 @@ Plain HTML/CSS/JS with no build step and no dependencies. Host it with GitHub Pa
 - **Faculty** – face book with headshots, website bios and a one-tap website export (.zip); roles (CCC, PEC, interviewer…), website photo/bio status, New Innovations training, and faculty-development hours.
 - **Accreditation** – ACGME new-program readiness checklist and policies.
 
+## Sample data
+The colorful **Sample data** switch at the top of the menu fills the app with a fictional, fully running program (Oct 17, 2031 — PGY-1 to PGY-4). It's stored separately from real data; switching it off restores the real tracker unchanged.
+
 ## Data
 All data stays in the browser's localStorage on each device. Nothing is sent to GitHub. To move data between devices, use **Settings → Download backup / Restore**. Don't commit backups to this repository if it is public.

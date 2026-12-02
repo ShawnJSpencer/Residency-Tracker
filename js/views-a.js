@@ -59,20 +59,21 @@ VIEWS.dashboard = {
     const acc = S.accreditation, accDone = acc.filter(a => a.status === 'done' || a.status === 'na').length;
     const appl = S.applicants.filter(a => a.cycle === S.settings.cycle);
     const li = x => `<div class="li"><span class="dot" style="background:${catColor(x.cat)}"></span><div class="grow ellipsis"><a href="#" data-act="dashTask" data-id="${x.id}">${esc(x.name)}</a></div><span class="muted small">${x.months.length ? [...x.months].sort().map(ymLabel).filter((v, i, a) => i === 0 || i === a.length - 1).join(' – ') : ''}</span>${statusChip(x.status, 'cycleTask', x.id)}</div>`;
+    const topWhere = !now.length && !overdue.length && typeof whereDashCard === 'function' ? whereDashCard() : '';
     return `
-    <div class="page-head"><div><h1>${esc(S.settings.programName)}</h1><div class="sub">${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div></div></div>
+    <div class="page-head"><div><h1>${esc(S.settings.programName)}</h1><div class="sub">${parseISO(todayISO()).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div></div></div>
     ${reportBanner()}
     ${dataSafetyNotices()}
     ${(() => { const c = typeof credentialAlerts === 'function' ? credentialAlerts() : []; const pla = (S.sites || []).filter(s => s.plaExpires && daysBetween(todayISO(), s.plaExpires) <= 90); return c.length || pla.length ? `<div class="notice warn">${c.length ? `<b>${c.length} resident credential${c.length > 1 ? 's' : ''} expiring within 60 days.</b> <a href="#/residents" onclick="S.ui.resTab='onboard'">Review →</a>` : ''}${c.length && pla.length ? '<br>' : ''}${pla.length ? `<b>Affiliation agreement renewal due:</b> ${pla.map(s => esc(s.name) + ' (' + fmtDate(s.plaExpires) + ')').join(', ')} <a href="#/sites">Sites →</a>` : ''}</div>` : ''; })()}
     ${setupGuideCard()}
     <div class="grid g4" style="margin-bottom:16px">
-      <div class="card stat"><span class="lbl">Until first residents start</span><span class="num">${dStart > 0 ? dStart.toLocaleString() : '—'}</span><span class="cap">days · ${fmtDate(S.settings.programStart)}</span></div>
+      ${dStart > 0 ? `<div class="card stat"><span class="lbl">Until first residents start</span><span class="num">${dStart.toLocaleString()}</span><span class="cap">days · ${fmtDate(S.settings.programStart)}</span></div>` : `<div class="card stat"><span class="lbl">Residents in training</span><span class="num">${S.residents.filter(r => pgyOf(r) >= 1 && pgyOf(r) <= 4).length}</span><span class="cap">${[1, 2, 3, 4].map(p => S.residents.filter(r => pgyOf(r) === p).length).join(' / ')} · PGY-1 / 2 / 3 / 4</span></div>`}
       <div class="card stat"><span class="lbl">Until Match Day</span><span class="num">${dMatch > 0 ? dMatch.toLocaleString() : '—'}</span><span class="cap">days · ${fmtDate(S.settings.matchDay)}</span></div>
       <div class="card stat"><span class="lbl">Startup plan complete</span><span class="num">${tasks.length ? Math.round(done / tasks.length * 100) : 0}%</span><span class="cap">${done} of ${tasks.length} tasks done</span><div class="meter" style="margin-top:6px"><i style="width:${tasks.length ? done / tasks.length * 100 : 0}%;background:var(--good)"></i></div></div>
       <div class="card stat"><span class="lbl">Overdue tasks</span><span class="num" style="color:${overdue.length ? 'var(--bad)' : 'var(--good)'}">${overdue.length}</span><span class="cap">${overdue.length ? 'scheduled months already past' : 'all caught up'}</span></div>
     </div>
     <div class="grid g2">
-      <div class="card"><h2>This month & next <span class="spacer"></span><a class="small" href="#/planner">Open planner →</a></h2>
+      ${topWhere}<div class="card" style="${topWhere ? 'display:none' : ''}"><h2>This month & next <span class="spacer"></span><a class="small" href="#/planner">Open planner →</a></h2>
         ${now.length ? `<div class="list">${now.map(li).join('')}</div>` : '<div class="muted">Nothing scheduled for this month or next.</div>'}
         ${overdue.length ? `<div class="section-t" style="color:var(--bad)">Overdue</div><div class="list">${overdue.map(li).join('')}</div>` : ''}
         <div class="small muted" style="margin-top:8px">Tap a status chip to advance it.</div></div>
@@ -85,7 +86,7 @@ VIEWS.dashboard = {
       <div class="card"><h2>Accreditation readiness <span class="spacer"></span><a class="small" href="#/accred">Checklist →</a></h2>
         <div class="stat"><span class="num">${accDone}/${acc.length}</span><span class="cap">items done or N/A</span></div>
         <div style="margin-top:10px">${hbarList([...new Set(acc.map(a => a.area))].map((ar, i) => { const it = acc.filter(a => a.area === ar); return { label: ar, c: 's' + (i % 8 + 1), total: it.length, done: it.filter(a => a.status === 'done' || a.status === 'na').length, doing: it.filter(a => a.status === 'doing').length }; }))}</div></div>
-      ${typeof whereDashCard === 'function' ? whereDashCard() : ''}
+      ${!topWhere && typeof whereDashCard === 'function' ? whereDashCard() : ''}
       ${evalDashCard()}
       <div class="card"><h2>Recruitment · ${esc(S.settings.cycle)} <span class="spacer"></span><a class="small" href="#/recruit">Recruitment →</a></h2>
         ${appl.length ? funnelHTML(appl) : `<div class="empty"><b>No applicants yet</b>ERAS opens in the fall; add or import applicants on the Recruitment page.</div>`}
@@ -196,7 +197,7 @@ function editFac(id, isNew) {
   openModal(`<div class="modal-head"><h2>${isNew ? 'Add faculty' : esc(f.name)}</h2><button class="iconbtn" data-act="close">✕</button></div>
     <div class="photorow">${photoSlotHTML(f.photoId, 'Headshot', 'facPhoto', `data-id="${id}"`)}<div class="small muted">Take or choose a headshot. It's cropped square and shrunk to save space. Used in the face book, on interview days, meetings, and the website export.</div></div>
     <div class="form"><label class="f">Name<input type="text" data-bind="faculty:${id}:name" value="${esc(f.name)}" ${isNew ? 'autofocus' : ''}></label><label class="f">Degree<input type="text" data-bind="faculty:${id}:degree" value="${esc(f.degree)}"></label>
-    <label class="f">Title / position<input type="text" data-bind="faculty:${id}:title" value="${esc(f.title)}"></label><label class="f">Email<input type="email" data-bind="faculty:${id}:email" value="${esc(f.email)}"></label>
+    <label class="f">Title / position<input type="text" data-bind="faculty:${id}:title" value="${esc(f.title)}"></label><label class="f">Email<input type="email" data-bind="faculty:${id}:email" value="${esc(f.email)}"></label><label class="f">Phone (shown to residents at their site)<input type="text" data-bind="faculty:${id}:phone" value="${esc(f.phone || '')}"></label><div></div>
     <div class="f full"><span class="small" style="font-weight:600;color:var(--ink-2)">Roles</span><div style="display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:4px">${FAC_ROLES.map(r => `<label class="check"><input type="checkbox" data-role="${esc(r)}" ${(f.roles || []).includes(r) ? 'checked' : ''}> ${r}</label>`).join('')}</div></div>
     <div class="f full" style="display:flex;flex-wrap:wrap;gap:8px 18px;flex-direction:row">${[['photo', 'Photo collected'], ['bio', 'Bio collected'], ['niTrained', 'New Innovations trained'], ['intTrained', 'Interviewer training done']].map(([k, l]) => `<label class="check"><input type="checkbox" data-bind="faculty:${id}:${k}" ${f[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>
     <label class="f full">Website bio<textarea rows="4" data-bind="faculty:${id}:bioText" id="fBio" placeholder="A short bio for the program website">${esc(f.bioText || '')}</textarea></label>
@@ -285,7 +286,7 @@ ACT.resetAll = () => confirmBox('This erases everything on this device (applican
 
 function evalDashCard() {
   ensureEvals();
-  const its = S.evals.items, t = todayISO(), soon = toISO(new Date(Date.now() + 14 * 864e5));
+  const its = S.evals.items, t = todayISO(), soon = toISO(new Date(parseISO(todayISO()).getTime() + 14 * 864e5));
   const od = its.filter(i => evStatus(i) === 'overdue'), up = its.filter(i => evStatus(i) === 'pending' && i.due <= soon);
   const by = g => od.filter(i => evGroup(evType(i.typeId) || {}) === g).length;
   return `<div class="card"><h2>Evaluations <span class="spacer"></span><a class="small" href="#/evals">Evaluations →</a></h2>${its.length ? `<div class="grid g2" style="gap:10px"><div class="stat"><span class="lbl">Overdue</span><span class="num" style="color:${od.length ? 'var(--bad)' : 'var(--good)'}">${od.length}</span><span class="cap">${by('of')} of residents · ${by('by')} by residents · ${by('fac')} faculty/program</span></div><div class="stat"><span class="lbl">Due in 14 days</span><span class="num">${up.length}</span></div></div>` : '<div class="empty" style="padding:16px"><b>Not set up yet</b>Generate each academic year\'s evaluations on the Evaluations page.</div>'}</div>`;

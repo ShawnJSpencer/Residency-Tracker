@@ -123,7 +123,7 @@ ACT.evtab = el => { S.ui.evTab = el.dataset.t; save(); render(); };
 const evItemsAY = ay => S.evals.items.filter(i => i.ay === ay);
 
 function evOverviewHTML(ay) {
-  const items = evItemsAY(ay), t = todayISO(), soon = toISO(new Date(Date.now() + 14 * 864e5));
+  const items = evItemsAY(ay), t = todayISO(), soon = toISO(new Date(parseISO(todayISO()).getTime() + 14 * 864e5));
   if (!items.length) return evEmpty(ay);
   const dueNow = items.filter(i => i.due <= t && evStatus(i) !== 'na'), done = items.filter(i => evStatus(i) === 'done');
   const onTime = done.filter(i => i.completed <= i.due).length;

@@ -419,3 +419,55 @@ label.check .av{margin-right:2px}
 .calltab tr.today td:first-child{color:var(--today)}
 .calltab select{min-width:130px}
 #callgrid .card table.t th,#callgrid .card table.t td{padding:6px 5px;font-size:12.5px}
+.did .cell .sr{font-size:10.5px;color:var(--ink-3);font-weight:600;line-height:1.2;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.where-map{height:200px;margin-top:10px}
+.wfac{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.wfac:last-child{border-bottom:0}
+.wfac-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+
+.dm-actions{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.dm-more{flex:1;min-width:0}
+.dm-more summary{list-style:none;display:inline-flex}
+.dm-more summary::-webkit-details-marker{display:none}
+.dm-prof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:8px;background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.dm-prof span{display:block;font-size:11px;color:var(--ink-3);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.dm-prof b{font-weight:500;font-size:13.5px}
+.cv-top{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.cv-name{font-size:20px;font-weight:700}
+.cv-sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin:16px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.cv-item{margin-bottom:6px}
+.cv-item b{display:block;font-size:14px}
+.cv-item span{font-size:13px;color:var(--ink-2)}
+@media (max-width:600px){
+  .scrim.fullphone{padding:0!important}
+  .scrim.fullphone .modal{border-radius:0;min-height:100%;padding:0 14px calc(20px + env(safe-area-inset-bottom))}
+  .scrim.fullphone .modal-head{margin:0 -14px 12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;top:0;border-radius:0}
+  .dm-prof{grid-template-columns:1fr}
+  .dm-top .av{width:56px!important;height:56px!important}
+  .dm-row .seg{display:flex}
+  .dm-row .seg button{flex:1}
+}
+
+/* ---------- v10: sample data mode ---------- */
+.sample-btn{display:flex;align-items:center;gap:10px;margin:0 4px 12px;padding:12px 12px;border:0;border-radius:14px;cursor:pointer;color:#fff;text-align:left;
+  background:linear-gradient(135deg,#ff6a3d 0%,#ff3d7f 35%,#8a4dff 70%,#2a9df4 100%);box-shadow:0 6px 18px rgba(138,77,255,.45),inset 0 0 0 2px rgba(255,255,255,.25);font:inherit;flex:none}
+.sample-btn:hover{filter:brightness(1.08)}
+.sample-btn .sb-ico{font-size:24px;line-height:1}
+.sample-btn .sb-txt{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.15}
+.sample-btn .sb-txt b{font-size:15px;letter-spacing:.2px}
+.sample-btn .sb-txt small{font-size:11px;opacity:.92;font-weight:600}
+.sample-btn .sb-sw{width:38px;height:22px;border-radius:999px;background:rgba(0,0,0,.28);position:relative;flex:none}
+.sample-btn .sb-sw i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.sample-btn.on{background:linear-gradient(135deg,#00b37e 0%,#00a3c4 50%,#2a6df4 100%);box-shadow:0 0 0 3px #fff,0 0 0 6px #00b37e,0 6px 22px rgba(0,179,126,.5)}
+.sample-btn.on .sb-sw{background:rgba(255,255,255,.4)}
+.sample-btn.on .sb-sw i{left:19px}
+.sample-banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 16px;padding:10px 14px;border-radius:12px;color:#063;font-size:13.5px;border:2px solid #00b37e;
+  background:repeating-linear-gradient(135deg,#e6fbf3 0 14px,#d4f6e9 14px 28px)}
+:root[data-theme="dark"] .sample-banner{color:#c9f5e4;background:repeating-linear-gradient(135deg,#0d2a20 0 14px,#123528 14px 28px)}
+.sample-banner .sb-act{margin-left:auto;display:flex;gap:6px}
+@media (max-width:860px){
+  .sample-btn{margin:0;padding:6px 10px;border-radius:10px;gap:6px}
+  .sample-btn .sb-ico{font-size:17px}.sample-btn .sb-txt small{display:none}.sample-btn .sb-txt b{font-size:12.5px}.sample-btn .sb-sw{width:30px;height:18px}.sample-btn .sb-sw i{width:12px;height:12px}.sample-btn.on .sb-sw i{left:15px}
+  .sample-btn.on{box-shadow:0 0 0 2px #fff}
+  .sample-banner{font-size:12.5px;padding:8px 10px}
+}
