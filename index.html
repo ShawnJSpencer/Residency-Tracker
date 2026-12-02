@@ -11,34 +11,35 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 <div class="app">
   <nav class="nav" id="nav"></nav>
   <main class="main" id="main"></main>
 </div>
-<script src="seed.js?v=11"></script>
-<script src="js/core.js?v=11"></script>
-<script src="js/planner.js?v=11"></script>
-<script src="js/xlsx.js?v=11"></script>
-<script src="js/views-a.js?v=11"></script>
-<script src="js/views-b.js?v=11"></script>
-<script src="js/blocks.js?v=11"></script>
-<script src="js/evals.js?v=11"></script>
-<script src="js/qr.js?v=11"></script>
-<script src="js/reports.js?v=11"></script>
-<script src="js/roadmap.js?v=11"></script>
-<script src="js/guide.js?v=11"></script>
-<script src="js/links.js?v=11"></script>
-<script src="js/photos.js?v=11"></script>
-<script src="js/sites.js?v=11"></script>
-<script src="js/extras.js?v=11"></script>
-<script src="js/didimport.js?v=11"></script>
-<script src="didactics-seed.js?v=11"></script>
-<script src="js/sample.js?v=11"></script>
+<script src="seed.js?v=12"></script>
+<script src="js/core.js?v=12"></script>
+<script src="js/planner.js?v=12"></script>
+<script src="js/xlsx.js?v=12"></script>
+<script src="js/views-a.js?v=12"></script>
+<script src="js/views-b.js?v=12"></script>
+<script src="js/blocks.js?v=12"></script>
+<script src="js/evals.js?v=12"></script>
+<script src="js/qr.js?v=12"></script>
+<script src="js/reports.js?v=12"></script>
+<script src="js/roadmap.js?v=12"></script>
+<script src="js/guide.js?v=12"></script>
+<script src="js/links.js?v=12"></script>
+<script src="js/photos.js?v=12"></script>
+<script src="js/sites.js?v=12"></script>
+<script src="js/extras.js?v=12"></script>
+<script src="js/didimport.js?v=12"></script>
+<script src="js/daily.js?v=12"></script>
+<script src="didactics-seed.js?v=12"></script>
+<script src="js/sample.js?v=12"></script>
 <script>
-  function bootExtras() { ensureBlocks(); ensureEvals(); ensureReports(); ensureRoadmap(); ensureSites(); ensureExtras(); seedTaskLinks(); seedDidactics(); }
+  function bootExtras() { ensureBlocks(); ensureEvals(); ensureReports(); ensureRoadmap(); ensureSites(); ensureExtras(); ensureLeave(); seedTaskLinks(); seedDidactics(); }
   if (KEY === SAMPLE_KEY) window.SIM_TODAY = SIM_DAY;
   if (KEY === SAMPLE_KEY && !localStorage.getItem(SAMPLE_KEY)) { buildSampleState(); save(true); }
   load(); bootExtras(); if (isSample()) { window.SIM_TODAY = S.meta.simToday || SIM_DAY; registerSamplePhotos(); document.body.classList.add('sample-on'); } applyTheme();

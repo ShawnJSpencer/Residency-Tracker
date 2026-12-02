@@ -90,7 +90,7 @@ function buildSampleState() {
   S.meta.simToday = SIM_DAY; window.SIM_TODAY = SIM_DAY;
   S.settings.cycle = 'Match 2032'; S.settings.matchDay = '2032-03-20';
   S.ui.hideGuide = true; S.meta.lastBackup = SIM_DAY; S.meta.tabSnooze = SIM_DAY; S.ui.calMonth = '2031-10'; S.ui.didAY = 2031; S.ui.evAY = 2031; S.ui.blkAY = 2031; S.ui.callMonth = '2031-10'; S.ui.cohP = '2030-end'; S.ui.facView = 'faces';
-  ensureBlocks(); ensureEvals(); ensureReports(); ensureRoadmap(); ensureSites(); ensureExtras(); seedTaskLinks(); seedDidactics();
+  ensureBlocks(); ensureEvals(); ensureReports(); ensureRoadmap(); ensureSites(); ensureExtras(); ensureLeave(); seedTaskLinks(); seedDidactics();
   const T = SIM_DAY;
   // ---- planner: launched program, all startup tasks complete
   S.tasks.forEach(t => { t.status = 'done'; });
@@ -205,6 +205,10 @@ function buildSampleState() {
   ['2031-08', '2031-09', '2031-10', '2031-11'].forEach(ym => { const rows = blockRows(2031).filter(r => r.pgy >= 2 && r.pgy <= 3), [y, m] = ym.split('-').map(Number), load = {}; rows.forEach(r => load[r.key] = 0);
     let last = null; for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) { const iso = `${ym}-${pad(d)}`, we = isWeekend(iso); S.call.types.forEach(t => { if (!(t.days === 'all' || (t.days === 'weekend') === we)) return; const c = rows.map(r => r.key).filter(k => k !== last).sort((a, b) => load[a] - load[b] || rnd() - 0.5)[0]; S.call.assign[`${iso}|${t.id}`] = c; load[c]++; last = c; }); } });
   S.call.swaps = [{ date: '2031-10-04', type: S.call.types[1].id, from: posOf('Ethan Whitaker'), to: posOf('Amara Nwosu'), at: '2031-09-28' }];
+  // ---- time away (vacation, conferences, sick days) around the simulated today
+  S.leave = [['Amara Nwosu', '2031-10-13', '2031-10-17', 'Vacation', 'Family trip'], ['Ethan Whitaker', '2031-10-16', '2031-10-18', 'Conference', 'AACAP annual meeting'], ['Lucas Ferreira', '2031-10-17', '2031-10-17', 'Sick', ''],
+    ['Sofia Delgado', '2031-10-20', '2031-10-24', 'Vacation', ''], ['Grace Holloway', '2031-10-21', '2031-10-21', 'Wellness day', ''], ['Amara Nwosu', '2031-11-24', '2031-11-26', 'Vacation', 'Thanksgiving week']]
+    .filter(([n]) => S.residents.some(r => r.name === n)).map(([n, from, to, type, note]) => ({ id: uid(), key: posOf(n), from, to, type, note }));
   // ---- didactics: fictional presenters by course; delivered before today
   const byCourse = c => /psychotherapy/i.test(c) ? pick(['Dr. Laura Mitchell', 'Dr. David Chen']) : /child|adolesc/i.test(c) ? 'Dr. Naomi Park' : /consult|liaison/i.test(c) ? 'Dr. Elena Vasquez' : /addiction|substance/i.test(c) ? 'Dr. Kevin Sorensen' : /forensic|legal/i.test(c) ? 'Dr. Samuel Price' : /geriatric|neuro/i.test(c) ? 'Dr. Rachel Young' : /grand rounds|capstone|orientation|board/i.test(c) ? 'Dr. Rebecca Lund' : pick(['Dr. Michael Archer', 'Dr. James Holt', 'Dr. Aisha Rahman', 'Dr. Thomas Brennan', 'Dr. Rebecca Lund']);
   const courseFac = {};

@@ -3,8 +3,7 @@
 This file and the in-app **Roadmap & Checklists** page (`js/roadmap.js`) list the same items. Both are updated whenever something ships.
 
 ## Ideas to build next
-- [ ] Show each resident's current rotation on their profile and the dashboard
-- [ ] Vacation & leave weeks on the block schedule
+- [ ] Show time away on the block schedule grid and count leave days against the yearly allowance
 - [ ] Psychotherapy & case logs
 - [ ] Scholarly activity & QI projects
 - [ ] Program budget
@@ -34,6 +33,7 @@ This file and the in-app **Roadmap & Checklists** page (`js/roadmap.js`) list th
 - [ ] Run an end-to-end test before the first residents arrive
 
 ## Built
+- v12: Daily Schedule — who is where by day or week (rotation, site, call, didactics), plus time away / vacation tracking
 - v11: Wasatch Behavioral Health – Aspire Academy (Orem) and American Fork Family Clinic added as training sites
 - v10: tentative 2028–2032 didactic schedule built in (import the Word file to add presenter names); Wasatch Behavioral Health – Westpark and Utah State Hospital as real sites with rotations; Sample data mode (fictional program on Oct 17, 2031); interview-day profile + CV viewer; Where am I? with map, entrance/parking photos and faculty contacts
 - v9: task quick-links; faculty & resident photos, face book, website export (.zip), class composite; Training Sites (photos, map, directions, PLA, first-day info, rotation→site, Where am I?); APE report builder; onboarding checklist with credential expirations; call schedule; interview-day mode; document library; wellness events & check-ins

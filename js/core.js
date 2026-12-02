@@ -1,6 +1,6 @@
 /* Residency Tracker — core: state, helpers, router, modals */
 'use strict';
-const APP_VERSION = 'v11';
+const APP_VERSION = 'v12';
 const REAL_KEY = 'residencyTracker.v1', SAMPLE_KEY = 'residencyTracker.sample';
 let KEY = localStorage.getItem('residencyTracker.mode') === 'sample' ? SAMPLE_KEY : REAL_KEY;
 
@@ -210,6 +210,7 @@ const NAV = [
   ['dashboard', 'Dashboard', '<path d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/>'],
   ['planner', 'Startup Planner', '<path d="M3 5h10v3H3zm4 5h12v3H7zm-2 5h9v3H5z"/>'],
   ['calendar', 'Calendar', '<path d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zm-2 8h14v9H5z"/>'],
+  ['today', 'Daily Schedule', '<path d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 10h14v9H5zm2 2v3h3v-3z"/>'],
   ['reports', 'Anonymous Reports', '<path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5zm-1 5h2v6h-2zm0 8h2v2h-2z"/>'],
   ['sep'],
   ['recruit', 'Recruitment', '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/>'],

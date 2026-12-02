@@ -161,5 +161,5 @@ function whereDashCard() {
   ensureSites(); const t = todayISO(), ay = acadYear(t), rows = blockRows(ay);
   const items = rows.map(r => ({ r, w: whereIs(r.key, t) })).filter(x => x.w && x.w.R);
   if (!items.length) return '';
-  return `<div class="card"><h2>Where residents are this block <span class="spacer"></span><a class="small" href="#/sites">Sites →</a></h2><div class="list">${items.map(({ r, w }) => `<div class="li"><div class="grow"><b>${esc(r.label)}</b> <span class="small muted">PGY-${r.pgy}</span><div class="small">${esc(w.R.name)}${w.site ? ' · ' + esc(w.site.name) : ''}</div></div>${w.site?.address ? `<a class="btn sm" href="${dirURL(w.site)}" target="_blank" rel="noopener">📍</a>` : ''}</div>`).join('')}</div></div>`;
+  return `<div class="card"><h2>Where residents are today <span class="spacer"></span><a class="small" href="#/today">Daily schedule →</a></h2><div class="list">${items.map(({ r, w }) => `<div class="li"><div class="grow"><b>${esc(r.label)}</b> <span class="small muted">PGY-${r.pgy}</span><div class="small">${esc(w.R.name)}${w.site ? ' · ' + esc(w.site.name) : ''}</div>${typeof dsBadges === 'function' ? `<div class="ds-badges">${dsBadges(dayInfo(r.key, r.pgy, t))}</div>` : ''}</div>${w.site?.address ? `<a class="btn sm" href="${dirURL(w.site)}" target="_blank" rel="noopener">📍</a>` : ''}</div>`).join('')}</div></div>`;
 }
